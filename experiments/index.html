@@ -55,16 +55,35 @@
       <ul class="experiment-grid">
         <li>
           <a class="experiment-card" href="rl-circuit/">
-            <svg class="experiment-cover" viewBox="0 0 320 162" aria-hidden="true">
-              <path d="M0 131L320 110V162H0Z" fill="#191c20"/>
-              <g fill="none" stroke="#8eb8ff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
-                <path d="M55 68V109H265V58H229a9 9 0 0 0-18 0 9 9 0 0 0-18 0 9 9 0 0 0-18 0h-19l-7-9-9 18-9-18-9 18-7-9H98l-28-17"/>
-                <path d="M55 56V41H70m-26 15h22m-17 12h12"/>
-              </g>
-              <circle cx="98" cy="58" r="3" fill="#8eb8ff"/><circle cx="70" cy="41" r="3" fill="#8eb8ff"/>
-              <path d="M177 105h20v-7m7 7h20v-7m7 7h17" fill="none" stroke="#292d33" stroke-width="2"/>
-              <path d="M241 76h16m-5-5 5 5-5 5" fill="none" stroke="#ffab65" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+            <svg class="experiment-cover" viewBox="0 0 420 248" aria-hidden="true">
+            <title>Источник отключён, катушка соединена с резистором</title>
+            <g class="circuit-part">
+              <path d="M92 55H33V112 M13 112H53 M23 136H43 M33 136V204H102"/>
+              <circle cx="92" cy="55" r="4"/>
+            </g>
+            <g class="circuit-part is-decaying">
+              <path d="M92 137H102V204"/>
+              <circle cx="92" cy="137" r="4"/>
+            </g>
+            <g class="circuit-part is-decaying">
+              <path d="M142 96H176 M176 84H230V108H176Z M230 96H260
+                       M260 96a12 12 0 0 1 24 0a12 12 0 0 1 24 0a12 12 0 0 1 24 0
+                       H365V204H102"/>
+              <circle cx="142" cy="96" r="4"/>
+              <circle cx="102" cy="204" r="4"/>
+              <path d="M142 96L92 137"/>
+            </g>
+            <path class="circuit-flow" d="M387 112v40m-7 -8l7 8l7 -8"/>
+            <g class="diagram-labels" style="font-size: 20px">
+              <text x="11" y="99">+</text>
+              <text x="11" y="160">−</text>
+              <text x="33" y="234" text-anchor="middle">U</text>
+              <text x="141" y="49" text-anchor="middle">K</text>
+              <text x="203" y="68" text-anchor="middle">R</text>
+              <text x="296" y="68" text-anchor="middle">L</text>
+              <text x="403" y="138">I</text>
+            </g>
+          </svg>
             <span class="experiment-card-name">Ток и ЭДС самоиндукции в катушке</span>
           </a>
         </li>
