@@ -1,158 +1,185 @@
-import { labs, fmt } from "./thermodynamics-models.js";
+const volume = document.querySelector("#gas-volume");
+const temperature = document.querySelector("#gas-temperature");
+const volumeLabel = document.querySelector("#gas-volume-value");
+const temperatureLabel = document.querySelector("#gas-temperature-value");
+const pressureLabel = document.querySelector("#gas-pressure");
+const energyLabel = document.querySelector("#gas-energy");
+const piston = document.querySelector("#gas-piston");
+const fill = document.querySelector("#gas-fill");
+const handle = document.querySelector("#gas-handle");
+const curve = document.querySelector("#gas-curve");
+const point = document.querySelector("#gas-point");
+const options = document.querySelector(".thermo-chart-options");
+const grid = document.querySelector("#gas-grid");
+const xTicks = document.querySelector("#gas-x-ticks");
+const yTicks = document.querySelector("#gas-y-ticks");
+const xUnit = document.querySelector("#gas-x-unit");
+const yUnit = document.querySelector("#gas-y-unit");
+const chartTitle = document.querySelector("#gas-chart-title");
+const fixedCondition = document.querySelector("#gas-fixed-condition");
+const vessel = document.querySelector(".thermo-vessel");
+const particleLayer = document.querySelector("#gas-particles");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const decimal = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 });
+const energyFormat = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 });
+const R = 8.314462618;
+const moles = 1;
+const volumeLimits = [Number(volume.min), Number(volume.max)];
+const temperatureLimits = [Number(temperature.min), Number(temperature.max)];
+const pressureKPa = (liters, kelvin) => moles * R * kelvin / liters;
+const svgNS = "http://www.w3.org/2000/svg";
+const graphs = {
+  pv: {
+    title: "Давление газа в зависимости от объёма", xUnit: "V, л", yUnit: "p, кПа",
+    limits: volumeLimits, ticks: [5, 10, 15, 20],
+    fixed: kelvin => "Температура постоянна: " + decimal.format(kelvin) + " К.",
+    state: (liters, kelvin) => [kelvin, liters, x => pressureKPa(x, kelvin), 1000],
+  },
+  vt: {
+    title: "Объём газа в зависимости от температуры", xUnit: "T, К", yUnit: "V, л",
+    limits: temperatureLimits, ticks: [200, 300, 400, 500, 600],
+    fixed: pressure => "Давление постоянно: " + decimal.format(pressure) + " кПа.",
+    state(liters, kelvin) {
+      const pressure = pressureKPa(liters, kelvin);
+      const relation = x => moles * R * x / pressure;
+      const max = 20 * Math.ceil(relation(temperatureLimits[1]) / 20 - 1e-9);
+      return [pressure, kelvin, relation, max];
+    },
+  },
+  pt: {
+    title: "Давление газа в зависимости от температуры", xUnit: "T, К", yUnit: "p, кПа",
+    limits: temperatureLimits, ticks: [200, 300, 400, 500, 600],
+    fixed: liters => "Объём постоянен: " + decimal.format(liters) + " л.",
+    state: (liters, kelvin) => [liters, kelvin, x => pressureKPa(liters, x), 1000],
+  },
+};
+const reflect = phase => 1 - Math.abs(((phase % 2 + 2) % 2) - 1);
+const scatter = seed => {
+  const value = Math.sin(seed * 127.1) * 43758.5453;
+  return value - Math.floor(value);
+};
+const particles = Array.from({ length: 26 }, (_, index) => {
+  const dot = document.createElementNS(svgNS, "circle");
+  dot.setAttribute("r", index % 4 === 0 ? "2.8" : "2.2");
+  particleLayer.append(dot);
+  return {
+    dot,
+    startX: scatter(index + 1),
+    startY: scatter(index + 31),
+    velocityX: 0.16 + (index % 7) * 0.038,
+    velocityY: 0.36 + (index % 5) * 0.11,
+  };
+});
 
-const routes = ["molecules", "amount", "pressure", "gas-processes", "vapor", "phase-changes", "materials", "heat-transfer", "first-law", "heat-engines"];
-const page = document.querySelector(".thermo-page");
-const article = page.querySelector(".thermo-lab");
-const title = article.querySelector("h2");
-const tabs = [...page.querySelectorAll(".thermo-topics a")];
-const controls = article.querySelector("#thermo-controls");
-const scene = article.querySelector("#thermo-scene");
-const chart = article.querySelector("#thermo-chart");
-const question = article.querySelector("details");
-const motion = matchMedia("(prefers-reduced-motion: reduce)");
-const initial = lab => Object.fromEntries(lab.controls.map(c => [c.key, c.value]));
-const states = labs.map(initial);
-const model = () => labs[active].model(states[active], 0);
-const svg = (art, name) => '<svg role="img" aria-label="' + name + '" viewBox="0 0 310 196">' + art + '</svg>';
-let active = -1;
-let inactiveControls = [];
+let time = 0;
+let previousFrame;
+let frame = 0;
+let visible = false;
+let gasTop;
+let speed;
+let graphMode = options.querySelector(":checked").value;
+let plottedCurve;
+let plottedAxes;
 
-const mi = name => "<mi>" + name + "</mi>";
-const op = value => "<mo>" + value + "</mo>";
-const n = value => "<mn>" + value + "</mn>";
-const row = (...nodes) => "<mrow>" + nodes.join("") + "</mrow>";
-const fraction = (a, b) => "<mfrac>" + a + b + "</mfrac>";
-const sub = (a, b) => "<msub>" + mi(a) + mi(b) + "</msub>";
-const power = (a, b) => "<msup>" + a + n(b) + "</msup>";
-const equal = (a, ...rest) => row(a, op("="), ...rest);
-const squaredSpeed = row(op("⟨"),power(mi("v"),2),op("⟩"));
-const formulas = [
-  () => [],
-  () => [equal(mi("ν"),fraction(mi("m"),mi("M"))), equal(mi("N"),mi("ν"),sub("N","A"))],
-  () => [equal(mi("p"),fraction(n(1),n(3)),mi("n"),sub("m","0"),squaredSpeed), equal(row(op("⟨"),sub("E","к"),op("⟩")),fraction(n(3),n(2)),mi("k"),mi("T"))],
-  () => [equal(row(mi("p"),mi("V")),mi("ν"),mi("R"),mi("T"))],
-  () => [equal(mi("φ"),fraction(mi("ρ"),sub("ρ","нас")),op("·"),n(100),op("%")), equal(mi("p"),sub("p","возд"),op("+"),sub("p","пара"))],
-  () => [equal(mi("Q"),mi("c"),mi("m"),mi("ΔT")), equal(sub("Q","пл"),mi("λ"),mi("m")), equal(sub("Q","парообр"),mi("L"),mi("m"))],
-  s => [s.mode?equal(mi("Δl"),mi("α"),sub("l","0"),mi("ΔT")):equal(mi("h"),fraction(row(n(2),mi("σ"),mi("cos"),mi("θ")),row(mi("ρ"),mi("g"),mi("r"))))],
-  s => [
-    [equal(mi("ΣQ"),n(0)), equal(mi("Q"),mi("c"),mi("m"),mi("ΔT"))],
-    [equal(mi("P"),fraction(row(mi("κ"),mi("S"),mi("ΔT")),mi("l")))],
-    [equal(mi("P"),mi("h"),mi("S"),mi("ΔT"))],
-    [equal(mi("P"),mi("σ"),mi("S"),op("("),power(sub("T","гор"),4),op("−"),power(sub("T","хол"),4),op(")"))]
-  ][s.mode],
-  () => [equal(mi("Q"),mi("ΔU"),op("+"),mi("A")), equal(mi("A"),mi("p"),mi("ΔV"))],
-  s => [[equal(sub("A","цикла"),op("("),sub("p","2"),op("−"),sub("p","1"),op(")"),op("("),sub("V","2"),op("−"),sub("V","1"),op(")"))],
-    [equal(sub("η","макс"),n(1),op("−"),fraction(sub("T","хол"),sub("T","нагр")))],
-    [equal(mi("ε"),fraction(sub("Q","хол"),mi("A")))]] [s.mode],
-];
-
-function relevant(key, s) {
-  if (active === 1 && ["mass", "mol"].includes(key)) return key === (s.hold ? "mol" : "mass");
-  if (active === 3 && ["v", "T"].includes(key)) return key === (s.proc === 2 ? "T" : "v");
-  if (active === 6 && key !== "mode") return (s.mode ? ["dt", "metal"] : ["angle", "r"]).includes(key);
-  if (active === 7 && key !== "mode") return s.mode ? key === "hot" : key !== "hot";
-  if (active === 9 && key !== "mode") return s.mode ? key !== "step" : key === "step";
-  return true;
+function tick(x, y, value) {
+  const text = document.createElementNS(svgNS, "text");
+  text.setAttribute("x", x);
+  text.setAttribute("y", y);
+  text.textContent = value;
+  return text;
 }
 
-function reference(s) {
-  if (active === 6 && s.mode) return "13-2-thermal-expansion-of-solids-and-liquids";
-  if (active === 7 && s.mode) return ["", "14-5-conduction", "14-6-convection", "14-7-radiation"][s.mode];
-  if (active === 9 && s.mode) return ["", "15-4-carnots-perfect-heat-engine-the-second-law-of-thermodynamics-restated", "15-5-applications-of-thermodynamics-heat-pumps-and-refrigerators"][s.mode];
-  return labs[active].source;
+function drawGraph(liters, kelvin) {
+  const graph = graphs[graphMode];
+  const [fixed, currentX, relation, max] = graph.state(liters, kelvin);
+  const [minX, maxX] = graph.limits;
+  const x = value => 48 + 244 * (value - minX) / (maxX - minX);
+  const y = value => 169 - 148 * value / max;
+
+  const axesKey = graphMode + "/" + max;
+  if (plottedAxes !== axesKey) {
+    plottedAxes = axesKey;
+    const horizontalTicks = [0, max / 4, max / 2, 3 * max / 4, max];
+    xTicks.replaceChildren(...graph.ticks.map(value => tick(x(value), 187, value)));
+    yTicks.replaceChildren(...horizontalTicks.map(value => tick(42, y(value) + 4, value)));
+    const verticalLines = graph.ticks.slice(1).map(value => "M" + x(value) + " 21V169");
+    const horizontalLines = horizontalTicks.slice(1).map(value => "M48 " + y(value) + "H292");
+    grid.setAttribute("d", [...verticalLines, ...horizontalLines].join(" "));
+    xUnit.textContent = graph.xUnit;
+    yUnit.textContent = graph.yUnit;
+    chartTitle.textContent = graph.title;
+  }
+
+  const curveKey = graphMode + "/" + fixed;
+  if (plottedCurve !== curveKey) {
+    plottedCurve = curveKey;
+    const segments = graphMode === "pv" ? 60 : 1;
+    const commands = Array.from({ length: segments + 1 }, (_, index) => {
+      const value = minX + (maxX - minX) * index / segments;
+      return (index ? "L" : "M") + x(value).toFixed(2) + " " + y(relation(value)).toFixed(2);
+    });
+    curve.setAttribute("d", commands.join(" "));
+    fixedCondition.textContent = graph.fixed(fixed);
+  }
+  point.setAttribute("cx", x(currentX));
+  point.setAttribute("cy", y(relation(currentX)));
+}
+
+function drawParticles() {
+  const height = 153 - gasTop;
+  for (const particle of particles) {
+    particle.dot.setAttribute("cx", 81 + 158 * reflect(particle.startX + particle.velocityX * time));
+    const phaseY = particle.startY + particle.velocityY * time * 55 / height;
+    particle.dot.setAttribute("cy", gasTop + height * reflect(phaseY));
+  }
 }
 
 function render() {
-  const s = states[active], o = model();
-  scene.innerHTML = svg(o.scene, "Установка. " + labs[active].title);
-  chart.innerHTML = svg(o.chart, "График. " + labs[active].title);
-  article.querySelector(".thermo-readings").innerHTML = o.values.map(([name, value]) =>
-    "<div><dt>" + name + "</dt><dd>" + String(value) + "</dd></div>").join("");
-  article.querySelector(".thermo-caption").textContent = o.caption;
-  article.querySelector(".thermo-answer").textContent = o.answer;
-  const math = formulas[active](s);
-  const mathRegion = article.querySelector(".thermo-formulas");
-  mathRegion.hidden = math.length === 0;
-  mathRegion.innerHTML = math.map(m => '<math display="block">' + m + '</math>').join("");
-  article.querySelector(".thermo-formula-note").hidden = !(active === 8 && s.step > 0);
-  const ref = reference(s);
-  const link = article.querySelector(".thermo-openstax");
-  link.href = "https://openstax.org/books/college-physics-2e/pages/" + ref;
-  link.textContent = "OpenStax · § " + ref.split("-").slice(0, 2).join(".");
-  article.querySelector(".thermo-humidity-links").hidden = active !== 4;
-  for (const { element, control } of inactiveControls) {
-    const { key, options, unit } = control;
-    element.hidden = !relevant(key, s);
-    if (options) {
-      for (const input of element.querySelectorAll("input")) input.checked = Number(input.value) === s[key];
-    } else {
-      const input = element.querySelector("input");
-      input.value = s[key];
-      element.querySelector("output").value = (fmt(s[key], 3) + " " + unit).trim();
-    }
-  }
+  const liters = volume.valueAsNumber;
+  const kelvin = temperature.valueAsNumber;
+  const pressure = pressureKPa(liters, kelvin);
+  speed = Math.sqrt(kelvin / 300);
+  gasTop = 158 - 5.5 * liters;
+  piston.setAttribute("y", gasTop - 9);
+  fill.setAttribute("y", gasTop);
+  fill.setAttribute("height", 158 - gasTop);
+  handle.setAttribute("d", "M143 15h34m-17 0V" + (gasTop - 8));
+  volumeLabel.value = decimal.format(liters) + " л";
+  temperatureLabel.value = decimal.format(kelvin) + " К";
+  volume.setAttribute("aria-valuetext", volumeLabel.value);
+  temperature.setAttribute("aria-valuetext", temperatureLabel.value);
+  pressureLabel.textContent = decimal.format(pressure) + " кПа";
+  energyLabel.textContent = energyFormat.format(1.5 * moles * R * kelvin / 1000) + " кДж";
+
+  drawGraph(liters, kelvin);
+  drawParticles();
 }
 
-function makeControls() {
-  inactiveControls = labs[active].controls.map(control => {
-    const { key, name, options, min, max, step } = control;
-    const element = document.createElement(options ? "fieldset" : "div");
-    if (options) {
-      element.className = "lab-options";
-      element.innerHTML = "<legend>" + name + "</legend>" + options.map((option, i) =>
-        '<label><input type="radio" name="' + key + '" data-key="' + key + '" value="' + i + '"><span>' + option + '</span></label>').join("");
-    } else {
-      element.className = "sim-slider";
-      const id = "thermo-setting-" + key;
-      element.innerHTML = '<label for="' + id + '">' + name + '</label><output for="' + id + '"></output><input type="range" id="' + id +
-        '" data-key="' + key + '" min="' + min + '" max="' + max + '" step="' + step + '">';
-    }
-    return { element, control };
-  });
-  controls.replaceChildren(...inactiveControls.map(item => item.element));
+function animate(now) {
+  if (previousFrame !== undefined) time += Math.min(0.05, (now - previousFrame) / 1000) * speed;
+  previousFrame = now;
+  drawParticles();
+  frame = requestAnimationFrame(animate);
 }
 
-function activate(scroll) {
-  const slug = location.hash.slice(1);
-  const index = routes.indexOf(slug);
-  const next = index === -1 ? 3 : index;
-  if (active !== next) {
-    active = next;
-    const lab = labs[active];
-    title.textContent = lab.title;
-    question.querySelector("summary").textContent = lab.question;
-    question.open = false;
-    for (const tab of tabs) {
-      if (tab.hash === "#" + routes[active]) tab.setAttribute("aria-current", "true");
-      else tab.removeAttribute("aria-current");
-    }
-    makeControls();
-    render();
-  }
-  if (scroll && index !== -1) {
-    title.focus({ preventScroll: true });
-    article.scrollIntoView({ behavior: motion.matches ? "instant" : "smooth" });
-  }
+function syncMotion() {
+  if (frame) cancelAnimationFrame(frame);
+  frame = 0;
+  previousFrame = undefined;
+  if (visible && !reducedMotion.matches && !document.hidden) frame = requestAnimationFrame(animate);
 }
 
-controls.addEventListener("input", event => {
-  if (!event.target.dataset.key) return;
-  states[active][event.target.dataset.key] = Number(event.target.value);
-  render();
+volume.addEventListener("input", render);
+temperature.addEventListener("input", render);
+options.addEventListener("change", event => {
+  graphMode = event.target.value;
+  drawGraph(volume.valueAsNumber, temperature.valueAsNumber);
 });
-article.querySelector(".thermo-reset").addEventListener("click", () => {
-  states[active] = initial(labs[active]);
-  render();
-});
-window.addEventListener("hashchange", () => activate(true));
-for (const tab of tabs) tab.addEventListener("click", () => {
-  if (location.hash === tab.hash) activate(true);
-});
-let animatedSceneVisible = false;
-new IntersectionObserver(([entry]) => { animatedSceneVisible = entry.isIntersecting; }).observe(scene);
-setInterval(() => {
-  if (active !== 2 || !animatedSceneVisible || motion.matches || document.hidden) return;
-  const o = labs[active].model(states[active], performance.now() / 1000);
-  scene.innerHTML = svg(o.scene, "Движение молекул в жёстком сосуде");
-}, 100);
-activate(false);
+reducedMotion.addEventListener("change", syncMotion);
+document.addEventListener("visibilitychange", syncMotion);
+render();
+new IntersectionObserver(([entry]) => {
+  visible = entry.isIntersecting;
+  syncMotion();
+}).observe(vessel);
+
