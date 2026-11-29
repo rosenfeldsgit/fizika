@@ -12,7 +12,7 @@
   <link rel="manifest" href="../../manifest.webmanifest">
   <link rel="stylesheet" href="../../dist/styles.css?v=dark-1">
   <link rel="stylesheet" href="../../dist/sections.css?v=buttons-1">
-  <script src="../../dist/rl.js?v=math-1" defer></script>
+  <script src="../../dist/rl.js?v=circuit-1" defer></script>
   <script src="../../dist/site-menu.js?v=math-1" defer></script>
   <script src="../../dist/motion.js?v=math-1" defer></script>
   <link rel="stylesheet" href="../../dist/experiment-catalog.css?v=compact-1">
@@ -40,30 +40,33 @@
       <div class="sim-workspace">
         <figure class="sim-figure">
           <figcaption class="panel-label">Схема цепи</figcaption>
-          <svg class="circuit" viewBox="0 0 560 228" role="img" aria-labelledby="circuit-title">
+          <svg class="circuit" viewBox="0 0 420 248" role="img" aria-labelledby="circuit-title">
             <title id="circuit-title">Источник отключён, катушка соединена с резистором</title>
             <g class="circuit-part" id="source-branch">
-              <path d="M144 58H55V106 M32 106H78 M42 121H68 M55 121V183H115"/>
-              <circle cx="144" cy="58" r="4"/>
+              <path d="M92 55H33V112 M13 112H53 M23 136H43 M33 136V204H102"/>
+              <circle cx="92" cy="55" r="4"/>
             </g>
             <g class="circuit-part" id="return-branch">
-              <path d="M144 119H115V183"/>
-              <circle cx="144" cy="119" r="4"/>
+              <path d="M92 137H102V204"/>
+              <circle cx="92" cy="137" r="4"/>
             </g>
             <g class="circuit-part" id="load-branch">
-              <path d="M200 89H237 M237 89l8 -12l13 24l13 -24l13 24l13 -24l13 24l8 -12h33 M351 89A11 11 0 0 1 373 89A11 11 0 0 1 395 89A11 11 0 0 1 417 89A11 11 0 0 1 439 89H508V183H115"/>
-              <circle cx="200" cy="89" r="4"/>
-              <circle cx="115" cy="183" r="4"/>
-              <path id="switch-arm" d="M200 89L144 119"/>
+              <path d="M142 96H176 M176 84H230V108H176Z M230 96H260
+                       M260 96a12 12 0 0 1 24 0a12 12 0 0 1 24 0a12 12 0 0 1 24 0
+                       H365V204H102"/>
+              <circle cx="142" cy="96" r="4"/>
+              <circle cx="102" cy="204" r="4"/>
+              <path id="switch-arm" d="M142 96L92 137"/>
             </g>
-            <path id="flow-arrow" class="circuit-flow" d="M491 112v36m-7 -8l7 8l7 -8"/>
-            <g class="diagram-labels">
-              <text x="28" y="84">+</text><text x="29" y="149">−</text>
-              <text x="55" y="211" text-anchor="middle">U</text>
-              <text x="183" y="43">K</text>
-              <text x="279" y="66" text-anchor="middle">R</text>
-              <text x="395" y="66" text-anchor="middle">L</text>
-              <text x="516" y="142">I</text>
+            <path id="flow-arrow" class="circuit-flow" d="M387 112v40m-7 -8l7 8l7 -8"/>
+            <g class="diagram-labels" style="font-size: 20px">
+              <text x="11" y="99">+</text>
+              <text x="11" y="160">−</text>
+              <text x="33" y="234" text-anchor="middle">U</text>
+              <text x="141" y="49" text-anchor="middle">K</text>
+              <text x="203" y="68" text-anchor="middle">R</text>
+              <text x="296" y="68" text-anchor="middle">L</text>
+              <text x="403" y="138">I</text>
             </g>
           </svg>
         </figure>

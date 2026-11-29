@@ -70,7 +70,7 @@ function draw() {
 function showSwitch() {
   const closed = segments.at(-1).closed;
   toggle.textContent = closed ? "Разомкнуть ключ" : "Замкнуть ключ";
-  get("switch-arm").setAttribute("d", closed ? "M200 89L144 58" : "M200 89L144 119");
+  get("switch-arm").setAttribute("d", closed ? "M142 96L92 55" : "M142 96L92 137");
   get("source-branch").classList.toggle("is-powered", closed);
   get("return-branch").classList.toggle("is-decaying", !closed);
   const load = get("load-branch");

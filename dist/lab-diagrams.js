@@ -15,7 +15,7 @@ const ruler = (x, top, height) => rect(x,top,19,height,"#292e39",gray) +
   Array.from({length:15},(_,i)=>line(x,top+(i+1)*height/16,x+(i%5===0?13:7),top+(i+1)*height/16,white)).join("");
 const coil = (x,y,height,width=12,stroke=2) => path(`M${x} ${y}` + Array.from({length:18},(_,i)=>`L${x+(i===17?0:i%2?-width:width)} ${p(y+(i+1)*height/18)}`).join(""),blue,"none",stroke);
 const floor = path("M0 220 L520 201 V260 H0 Z","none","#191c20");
-const meter = (x,y,value,color) => dot(x,y,15,"#101214",color) + label(x,y+6,value,color);
+const meter = (x,y,value,color) => dot(x,y,19,"#101214",color) + circuitLabel(x,y+7,value,white);
 
 const diagrams = {
   "horizontal-launch"(s,t) {
@@ -104,21 +104,48 @@ const diagrams = {
   },
 };
 
+const circuitLabel = (x,y,value,color=white) =>
+  `<text x="${x}" y="${y}" fill="${color}" font-size="20" text-anchor="middle">${value}</text>`;
+const voltageBranch = (left,right,x,y) =>
+  path(`M${left} ${y}H${x-19} M${x+19} ${y}H${right}`,blue)+meter(x,y,"V",blue);
+
+function resistor(x,y,tag,color,adjustable=false) {
+  return rect(x-30,y-11,60,22,"#17191e",color,0)+
+    (adjustable?arrow(x-23,y+24,x+23,y-24,blue):"")+
+    circuitLabel(x,y+(adjustable?51:-22),tag);
+}
+
+function switchSymbol(x,y,closed,color) {
+  return line(x,y,x+46,closed?y:y-23,color)+dot(x,y,3.5,white)+dot(x+46,y,3.5,white);
+}
+
 function circuit(s,source) {
-  const c=s.switch==="closed"?orange:gray;
-  const resistor=(x,y,tag)=>rect(x-24,y-9,48,18,"#202633",c)+label(x,y-15,tag);
-  const t=s.circuit, x1=286, x2=411;
-  const measured=source?line(x1,177,x2,177,c):t==="parallel"?
-    path("M286 177V159H411V197H286V177",c)+resistor(349,159,"R₁")+resistor(349,197,"R₂"):
-    line(x1,177,x2,177,c)+(t==="series"?resistor(318,177,"R₁")+resistor(379,177,"R₂"):resistor(349,177,t==="second"?"R₂":"R₁"));
-  const branch=source?path("M92 80V47H411V80",blue)+meter(250,47,"V",blue):path("M286 177V232H411V177",blue)+meter(349,232,"V",blue);
-  return path("M92 89V80H166 M205 80H411V177 M286 177H92V117",c)+
-    line(166,80,205,s.switch==="closed"?80:63,c)+dot(166,80,4,white)+dot(205,80,4,white)+
-    line(76,90,108,90,white)+line(84,116,100,116,white)+label(63,109,source?"ℰ":"3 В")+
-    resistor(260,80,"R")+arrow(232,113,282,67,blue)+meter(351,80,"A",c)+measured+branch+
-    (!source?dot(x1,177,4,white)+dot(x2,177,4,white)+label(x1-13,161,"C")+label(x2+13,162,"D"):"");
+  const closed=s.switch==="closed", color=closed?orange:"#949bad";
+  const y=source?140:58;
+  const load=path(`M38 ${y}H77 M123 ${y}H163 M223 ${y}H280 M318 ${y}H362`,color)+
+    switchSymbol(77,y,closed,color)+resistor(193,y,"Реостат",color,true)+meter(299,y,"A",color);
+  if(source) {
+    return voltageBranch(38,362,193,44)+path("M38 44V140 M362 44V140",blue)+path("M38 140V237H170 M362 140V237H193",color)+
+      line(170,217,170,257)+line(193,226,193,248)+
+      circuitLabel(148,224,"+")+circuitLabel(215,224,"−")+circuitLabel(188,282,"ℰ")+
+      load+dot(38,y,4,white)+dot(362,y,4,white);
+  }
+
+  const configuration=s.circuit, parallel=configuration==="parallel";
+  const branch=(y,symbol)=>path(`M167 ${y}H234 M294 ${y}H362`,color)+resistor(264,y,symbol,color);
+  const measured=parallel?branch(164,"R₁")+branch(225,"R₂"):
+    configuration==="series"?
+      path("M167 164H186 M246 164H277 M337 164H362",color)+
+      resistor(216,164,"R₁",color)+resistor(307,164,"R₂",color):
+      branch(164,configuration==="second"?"R₂":"R₁");
+  return load+path("M38 58V111 M38 141V164H167 M362 58V282 M167 164V282",color)+
+    line(18,111,58,111)+line(26,141,50,141)+circuitLabel(83,133,"3 В")+
+    circuitLabel(145,150,"C")+circuitLabel(381,150,"D")+measured+
+    voltageBranch(167,362,264,282)+
+    [164,...(parallel?[225]:[])].map(y=>dot(167,y,4,white)+dot(362,y,4,white)).join("");
 }
 
 export function diagram(slug, settings, progress=0) {
-  return floor+diagrams[slug](settings,progress);
+  const electrical = slug === "source-emf" || slug === "resistor-connections";
+  return (electrical ? "" : floor)+diagrams[slug](settings,progress);
 }

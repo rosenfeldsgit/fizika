@@ -14,6 +14,8 @@ const arrow=(x,y,a,b,color=orange)=>{
   return line(x,y,a,b,color)+[-.55,.55].map(d=>line(a,b,a-9*Math.cos(angle+d),b-9*Math.sin(angle+d),color)).join("");
 };
 const coil=(x,y,turns=6)=>Array.from({length:turns},(_,i)=>`<ellipse cx="${x+i*9}" cy="${y}" rx="7" ry="25" fill="none" stroke="${blue}" stroke-width="2"/>`).join("");
+const winding = (x,y,color=blue) =>
+  path(`M${x} ${y}a12 13 0 0 1 24 0a12 13 0 0 1 24 0a12 13 0 0 1 24 0a12 13 0 0 1 24 0`,color);
 const floor=path("M0 228 L520 211 V260H0Z","none",deck);
 const spectrum=["#9574ff","#545eff","#32aaff","#39dcec","#64e48b","#f5d45f","#ff974e","#ff5860"];
 const spectralColor=lambda=>spectrum[Math.max(0,Math.min(7,Math.floor((lambda-400)/37)))];
@@ -28,26 +30,48 @@ const drawings = {
         (active?label(189+displacement,195,s.direction===1?"↺  N":"↻  S",blue):label(189,195,"I = 0"));
     }
     const graph=box(255,42,238,170,"#14171d","#3a4356")+line(274,125,475,125,gray)+line(374,63,374,189,gray)+
-      label(455,104,"I, А")+label(420,66,"Fмаг, Н")+label(365,143,"0",white,12)+label(282,145,"−1",white,12)+label(466,145,"1",white,12)+
+      label(455,104,"I, А")+label(426,68,"Fмаг, Н")+label(365,143,"0",white,12)+label(282,145,"−1",white,12)+label(466,145,"1",white,12)+
       label(349,79,"+0,4",white,12)+label(349,180,"−0,4",white,12)+
       rows.filter(r=>r.raw.mode==="force").map(r=>dot(374+r.raw.current*92,125-r.raw.force*127,4,orange)).join("");
     return graph+line(62,35,180,35)+line(120,35,120,63)+box(100,63,40,76,"#252d3e",gray)+
       line(106,98-9*shift,133,98-9*shift,orange)+line(120,139,120,150)+box(93,149,54,25,"#553422",orange)+label(120,168,"N")+
-      coil(94,202,7)+(active?label(204,207,s.direction===1?"↺  N":"↻  S",blue):label(198,207,"I = 0"));
+      coil(85,203,9)+label(122,253,active?(s.direction===1?"↺  N":"↻  S"):"I = 0",blue,20);
   },
   "electromagnetic-induction"(s,t) {
     const event=s.mode==="calibrate"?{emf:s.direction}:inductionEvent(s);
     const signal=event.emf===0?0:s.mode==="calibrate"?t*event.emf:Math.sin(Math.PI*t)*event.emf;
     const angle=Math.max(-65,Math.min(65,signal*19))*Math.PI/180;
-    const gauge=path("M352 124 A58 58 0 0 1 468 124",gray)+label(352,147,"−")+label(410,64,"0")+label(468,147,"+")+
-      line(410,125,410+48*Math.sin(angle),125-48*Math.cos(angle),orange)+dot(410,125,5,orange)+
-      label(410,175,Math.abs(signal)<.01?"Стрелка: 0":signal>0?"Стрелка: +":"Стрелка: −",blue);
-    if(s.mode==="coils")return gauge+box(75,99,225,16,"#505968")+coil(103,107)+coil(220,107)+label(127,58,"Первичная")+label(244,58,"Вторичная")+
-      path("M104 132v68h62v-68 M226 132v68h59v-68",gray)+label(139,226,s.key==="open"?"Размыкание":"Замыкание / ток");
-    const shift=s.mode==="core"?(s.travel==="in"?t:s.travel==="out"?1-t:.5):.85;
-    return gauge+box(57+90*shift,98,126,18,"#536078")+coil(202,107,8)+
-      (s.mode==="core"?box(34+90*shift,86,41,42,"#553422",orange)+label(54+90*shift,113,s.pole)+label(228,191,"Сердечник"):
-        label(219,182,"Полюс: "+(s.direction>0?"N":"S"),blue)+label(219,207,s.direction>0?"Ток ↺":"Ток ↻"));
+    const gauge=path("M374 121 A54 54 0 0 1 482 121",gray)+label(366,146,"−",white,22)+
+      label(428,57,"0",white,20)+label(490,146,"+",white,22)+
+      line(428,122,428+44*Math.sin(angle),122-44*Math.cos(angle),orange)+dot(428,122,5,orange)+
+      label(428,178,"Гальванометр",white,20)+
+      label(428,209,Math.abs(signal)<.01?"Ноль":signal>0?"Отклонение +":"Отклонение −",blue,18);
+    if(s.mode==="coils"){
+      const closed=s.key==="steady"||(s.key==="open"?t===0:t>0);
+      const primary=closed?orange:gray;
+      const secondary=Math.abs(signal)>.01?blue:gray;
+      return gauge+label(91,48,"Первичная",white,20)+label(260,48,"Вторичная",white,20)+
+        path("M20 82H329 M20 90H329",gray)+
+        winding(43,124,primary)+winding(212,124,secondary)+
+        path("M43 124V197H55 M83 197H108 M139 124V197H137",primary)+
+        line(55,181,55,213,primary)+line(83,187,83,207,primary)+
+        line(108,197,137,closed?197:181,primary)+dot(108,197,3,white)+dot(137,197,3,white)+
+        path("M212 124V197H241 M279 197H308V124",secondary)+
+        dot(260,197,19,"#101214",secondary)+label(260,204,"G",white,20);
+    }
+    if(s.mode==="calibrate"){
+      return gauge+winding(136,108)+path("M136 108H73V192H126 M153 192H183 M221 192H294V108H232",gray)+
+        line(126,176,126,208)+line(153,182,153,202)+
+        dot(202,192,19,"#101214",blue)+label(202,199,"G",white,20)+
+        label(184,68,"Полюс: "+(s.direction>0?"N":"S"),blue,20)+label(184,236,s.direction>0?"Ток ↺":"Ток ↻",white,20);
+    }
+    const shift=s.travel==="in"?t:s.travel==="out"?1-t:.5;
+    const coreX=66+80*shift;
+    return gauge+box(coreX,111,136,16,"#536078")+coil(190,119,9)+
+      box(coreX-43,99,43,40,"#553422",orange)+label(coreX-21,126,s.pole,white,20)+
+      path("M190 144V204H211 M249 204H262V144",blue)+
+      dot(230,204,19,"#101214",blue)+label(230,211,"G",white,20)+
+      label(102,180,"Сердечник",white,20);
   },
   pendulum(s,t,rows,measurement) {
     const len=75+s.length*57, phase=Math.cos(t*2*Math.PI*5), x=260+phase*s.shift*3, y=52+Math.sqrt(len**2-(x-260)**2);
@@ -136,5 +160,5 @@ const drawings = {
 };
 
 export function diagram11(slug, settings, progress=0, rows=[], measurement) {
-  return floor+drawings[slug](settings,progress,rows,measurement);
+  return (slug === "electromagnetic-induction" || slug === "magnetic-field-on-current" ? "" : floor)+drawings[slug](settings,progress,rows,measurement);
 }
