@@ -1,3 +1,4 @@
+import { slidingContact } from "./sliding-contact.js";
 import { number } from "./lab-models.js";
 import { dispersion, formulas11, glassAngle, inductionEvent, lensDistances, spectrumLines } from "./grade11-models.js";
 import { modeledTime } from "./pendulum.js?v=grade11-1";
@@ -60,9 +61,9 @@ const drawings = {
         dot(260,197,19,"#101214",secondary)+label(260,204,"G",white,20);
     }
     if(s.mode==="calibrate"){
-      return gauge+winding(136,108)+path("M136 108H73V192H126 M153 192H183 M221 192H294V108H232",gray)+
-        line(126,176,126,208)+line(153,182,153,202)+
-        dot(202,192,19,"#101214",blue)+label(202,199,"G",white,20)+
+      return gauge+winding(136,108)+path("M136 108H40V192H63 M82 192H94 M169 192H202 M240 192H293V108H232",gray)+
+        line(63,176,63,208)+line(82,184,82,200)+slidingContact(115,192,54,.5,white)+
+        dot(221,192,19,"#101214",blue)+label(221,199,"G",white,20)+
         label(184,68,"Полюс: "+(s.direction>0?"N":"S"),blue,20)+label(184,236,s.direction>0?"Ток ↺":"Ток ↻",white,20);
     }
     const shift=s.travel==="in"?t:s.travel==="out"?1-t:.5;

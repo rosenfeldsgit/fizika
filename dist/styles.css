@@ -1,12 +1,19 @@
 @font-face {
-  font-family: "Golos Text";
-  src: url("assets/golos-text.ttf") format("truetype");
-  font-weight: 400 900;
+  font-family: "Inter";
+  src: url("assets/fonts/inter.woff2") format("woff2");
+  font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
-  font-family: "Latin Modern Math";
-  src: url("assets/latinmodern-math.woff2") format("woff2");
+  font-family: "JetBrains Mono";
+  src: url("assets/fonts/jetbrains-mono.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "New Computer Modern Math";
+  src: url("assets/fonts/newcm-math.woff2") format("woff2");
+  font-weight: 400;
   font-display: swap;
 }
 :root {
@@ -21,10 +28,12 @@
   --panel: #101010;
   --button-gray: #222222;
   --button-gray-hover: #333333;
-  --math-font: "Latin Modern Math", "Cambria Math", "Times New Roman", serif;
+  --ui-font: "Inter", sans-serif;
+  --mono-font: "JetBrains Mono", monospace;
+  --math-font: "New Computer Modern Math", "Inter", serif;
   --gutter: clamp(24px, 5vw, 72px);
   --content-width: 1056px;
-  font-family: "Golos Text", Arial, sans-serif;
+  font-family: var(--ui-font);
   font-weight: 400;
   background: var(--ink);
   color: var(--white);
@@ -108,7 +117,7 @@ nav a:hover, nav a[aria-current="page"] { color: var(--white); }
 }
 .hero-copy { grid-area: 1 / 1; position: relative; padding-bottom: 1px; }
 .eyebrow, .panel-label {
-  font-family: "Golos Text", Arial, sans-serif;
+  font-family: var(--ui-font);
   font-size: .83rem;
   line-height: 1.35;
   letter-spacing: .13em;
@@ -185,7 +194,7 @@ section h2 { margin: 17px 0 13px -.055em; }
   background: transparent;
 }
 .topic-row:hover .chevron { color: var(--white); background: var(--ink); border-color: var(--ink); }
-.topic-number { color: var(--light-muted); font: .93rem "Golos Text", Arial, sans-serif; }
+.topic-number { color: var(--light-muted); font: .93rem var(--ui-font); }
 .topic-name { padding-right: 12px; font-size: clamp(1.23rem, 2.03vw, 1.85rem); font-weight: 520; letter-spacing: -.035em; }
 .topic-description { color: var(--light-muted); font-size: 1rem; padding-right: 15px; }
 .motif { width: 68px; height: 32px; color: var(--topic-color); justify-self: end; margin-right: clamp(4px, 4.5vw, 68px); }
@@ -212,12 +221,12 @@ section h2 { margin: 17px 0 13px -.055em; }
 .bench-controls { border-left: 1px solid var(--line); }
 .panel-label { color: var(--muted); margin-bottom: 23px; }
 #ray-diagram { display: block; width: 100%; }
-#ray-diagram text { font: 13px "Golos Text", Arial, sans-serif; fill: var(--muted); }
+#ray-diagram text { font: 13px var(--ui-font); fill: var(--muted); }
 .control { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 6px 8px; font-size: 1rem; }
 .control + .control { margin-top: 20px; }
 .control { --slider-color: var(--lab-orange); }
 .control + .control { --slider-color: var(--lab-blue); }
-.control output { color: var(--slider-color); font: .88rem "Golos Text", Arial, sans-serif; white-space: nowrap; }
+.control output { color: var(--slider-color); font: .88rem var(--ui-font); white-space: nowrap; }
 .control input {
   --position: 50%;
   grid-column: 1 / -1;
@@ -235,10 +244,10 @@ section h2 { margin: 17px 0 13px -.055em; }
 .control input::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; border: 0; border-radius: 50%; background: currentColor; margin-top: -5px; }
 .control input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: currentColor; }
 .reading { display: grid; grid-template-columns: 1fr auto; gap: 10px; color: var(--muted); font-size: .95rem; border-top: 1px solid var(--line); margin-top: 14px; padding-top: 20px; }
-.reading output { font: .95rem "Golos Text", Arial, sans-serif; color: var(--white); text-align: right; }
+.reading output { font: .95rem var(--ui-font); color: var(--white); text-align: right; }
 #image-type { grid-column: 1 / -1; }
-.foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px 20px; padding: 22px 0; border-top: 1px solid var(--line); color: var(--muted); font: .82rem "Golos Text", Arial, sans-serif; }
-.foot .brand { font: 600 1rem "Golos Text", Arial, sans-serif; color: var(--white); }
+.foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px 20px; padding: 22px 0; border-top: 1px solid var(--line); color: var(--muted); font: .82rem var(--ui-font); }
+.foot .brand { font: 600 1rem var(--ui-font); color: var(--white); }
 .foot > a:not(.brand):hover { color: var(--white); }
 dialog { width: min(calc(100% - 32px), 645px); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--edge); border-radius: 18px; color: var(--ink); background: var(--paper); color-scheme: light; }
 dialog::backdrop { background: rgb(12 10 17 / 72%); backdrop-filter: blur(4px); }
@@ -254,7 +263,7 @@ dialog::backdrop { background: rgb(12 10 17 / 72%); backdrop-filter: blur(4px); 
 .material-body .primary { background: var(--button-gray); color: var(--white); }
 .material-body .primary:not(:disabled):hover { background: var(--button-gray-hover); }
 .note-figure { border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
-.note-figure svg { display: block; width: 100%; max-height: 190px; font: 12px "Golos Text", Arial, sans-serif; }
+.note-figure svg { display: block; width: 100%; max-height: 190px; font: 12px var(--ui-font); }
 .note-figure figcaption { text-align: center; color: var(--muted); font-size: .88rem; }
 math, var, #ray-diagram text, .note-figure svg text { font-family: var(--math-font); }
 .math-display {
@@ -369,4 +378,9 @@ math, var, #ray-diagram text, .note-figure svg text { font-family: var(--math-fo
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
   .pill:not(:disabled):active, .site-menu-toggle:active, .close:active, .topic-row:active { scale: none; }
+}
+
+code, pre, kbd, samp, output, .control output, .reading output, .sim-readouts dd, .measurements td {
+  font-family: var(--mono-font);
+  font-variant-numeric: tabular-nums;
 }

@@ -106,13 +106,18 @@ const diagrams = {
 
 const circuitLabel = (x,y,value,color=white) =>
   `<text x="${x}" y="${y}" fill="${color}" font-size="20" text-anchor="middle">${value}</text>`;
+import { slidingContact } from "./sliding-contact.js";
+
 const voltageBranch = (left,right,x,y) =>
   path(`M${left} ${y}H${x-19} M${x+19} ${y}H${right}`,blue)+meter(x,y,"V",blue);
 
-function resistor(x,y,tag,color,adjustable=false) {
-  return rect(x-30,y-11,60,22,"#17191e",color,0)+
-    (adjustable?arrow(x-23,y+24,x+23,y-24,blue):"")+
-    circuitLabel(x,y+(adjustable?51:-22),tag);
+function resistor(x,y,tag,color) {
+  return rect(x-30,y-11,60,22,"#17191e",color,0)+circuitLabel(x,y-22,tag);
+}
+
+function rheostat(y,resistance,maximum,color) {
+  // The active winding runs from the sliding contact to the right terminal.
+  return slidingContact(163,y,60,resistance/maximum,color)+circuitLabel(193,y+39,"Реостат");
 }
 
 function switchSymbol(x,y,closed,color) {
@@ -122,8 +127,8 @@ function switchSymbol(x,y,closed,color) {
 function circuit(s,source) {
   const closed=s.switch==="closed", color=closed?orange:"#949bad";
   const y=source?140:58;
-  const load=path(`M38 ${y}H77 M123 ${y}H163 M223 ${y}H280 M318 ${y}H362`,color)+
-    switchSymbol(77,y,closed,color)+resistor(193,y,"Реостат",color,true)+meter(299,y,"A",color);
+  const load=path(`M38 ${y}H77 M123 ${y}H142 M223 ${y}H280 M318 ${y}H362`,color)+
+    switchSymbol(77,y,closed,color)+rheostat(y,source?s.load:s.rheostat,source?12:9,color)+meter(299,y,"A",color);
   if(source) {
     return voltageBranch(38,362,193,44)+path("M38 44V140 M362 44V140",blue)+path("M38 140V237H170 M362 140V237H193",color)+
       line(170,217,170,257)+line(193,226,193,248)+
