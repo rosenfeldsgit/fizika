@@ -1,7 +1,7 @@
 import { labs, number } from "./lab-models.js?v=grade11-1";
-import { diagram } from "./lab-diagrams.js";
+import { diagram } from "./lab-diagrams.js?v=circuit-1";
 import { grade11 } from "./grade11-models.js";
-import { diagram11 } from "./grade11-diagrams.js";
+import { diagram11 } from "./grade11-diagrams.js?v=circuit-1";
 
 const main = document.querySelector("[data-lab]");
 const senior = main.dataset.grade === "11";
