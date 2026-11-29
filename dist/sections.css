@@ -104,24 +104,19 @@
 .lesson { margin-top: clamp(34px, 5vw, 60px); }
 .lesson h2 { margin: 0 0 14px; font-size: clamp(1.65rem, 3.2vw, 2.45rem); letter-spacing: -.035em; }
 .lesson .pill { margin-top: 18px; }
-.theory-note { max-width: 850px; margin-top: 0; }
-.theory-note + .theory-note { border-top: 1px solid var(--line); }
-.theory-note .note-figure { max-width: 580px; margin-top: 18px; }
-.theory-note h2 { margin: 30px 0 10px; font-size: clamp(1.4rem, 3vw, 2.1rem); }
-.theory-catalog h1 { margin-top: 12px; font-weight: 530; font-size: clamp(2.3rem, 4vw, 3.3rem); line-height: 1.04; letter-spacing: -.055em; }
-.theory-catalog summary { cursor: pointer; list-style: none; }
-.theory-catalog summary::-webkit-details-marker { display: none; }
-.theory-catalog summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.theory-catalog details[open] .chevron::before { transform: translateY(-2px) rotate(135deg); }
-.theory-catalog .theory-note { margin: 0; }
-.theory-catalog .theory-note + .theory-note { margin-top: clamp(34px, 5vw, 60px); padding-top: 23px; }
-.theory-catalog .theory-note h2 { margin: 0 0 16px; }
-.theory-catalog .theory-note h3 { margin: 24px 0 8px; }
-.theory-catalog .equation-grid .math-display { color: #83a7ff; margin: 0; }
+.notes-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: .95rem;
+}
 .measurements-equations { max-width: 580px; margin: 14px 0; }
 .measurements-equations .math-display { color: var(--section-blue); margin: 0; }
-.theory-catalog .primary { background: var(--button-gray); color: var(--white); }
-.theory-catalog .primary:not(:disabled):hover { background: var(--button-gray-hover); }
 .equation-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 25px; }
 .equation-grid > div { display: grid; align-content: start; gap: 8px; padding: clamp(13px, 3vw, 25px); border-radius: 13px; border: 1px solid var(--line); background: var(--panel); }
 .equation-grid span { color: var(--muted); font-size: .9rem; }
@@ -136,7 +131,4 @@
   .sim-workspace { display: contents; }
   .sim-controls { border-left: 0; border-top: 1px solid var(--line); }
   .sim-chart { order: 1; }
-}
-@media (max-width: 460px) {
-  .theory-catalog .equation-grid { grid-template-columns: 1fr; }
 }

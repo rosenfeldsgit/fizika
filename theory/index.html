@@ -4,16 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#000000">
-  <meta name="description" content="Конспекты по самоиндукции и тонкой линзе для подготовки к ЕГЭ.">
-  <title>Теория · Атлас физики</title>
+  <meta name="description" content="Конспекты по физике — в разработке.">
+  <title>Конспекты · Атлас физики</title>
   <link rel="icon" type="image/png" sizes="32x32" href="../dist/assets/icons/favicon-32.png">
   <link rel="icon" type="image/svg+xml" sizes="any" href="../dist/assets/icons/logo.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="../dist/assets/icons/apple-touch-icon-180.png">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="stylesheet" href="../dist/styles.css?v=dark-1">
-  <link rel="stylesheet" href="../dist/sections.css?v=dark-1">
+  <link rel="stylesheet" href="../dist/sections.css?v=notes-pending">
   <script src="../dist/site-menu.js?v=math-1" defer></script>
-  <script src="../dist/motion.js?v=math-1" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">К основному содержанию</a>
@@ -21,51 +20,15 @@
     <a class="brand" href="../"><img class="mark" src="../dist/assets/icons/logo.svg" width="40" height="40" alt="">Атлас физики</a>
     <button class="site-menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Меню разделов"><span aria-hidden="true"></span></button>
     <nav id="site-nav" aria-label="Разделы сайта">
-      <a href="../theory/" aria-current="page">Теория</a>
+      <a href="../theory/" aria-current="page">Конспекты</a>
       <a href="../experiments/">Опыты</a>
       <a href="../labs/">Лабораторные</a>
     </nav>
     <a class="pill primary header-link" href="https://rusalingvo.ru/" target="_blank" rel="noopener">Русский язык</a>
   </header>
-  <main id="main" class="catalog theory-catalog">
-    <div class="shell">
-      <header class="catalog-heading"><h1>Теория</h1></header>
-      <article class="lesson theory-note" id="rl-circuit" aria-label="Самоиндукция в RL-цепи">
-        <h2>Самоиндукция</h2>
-        <div class="equation-grid">
-          <div><span>ЭДС самоиндукции</span><div class="math-display"><math display="block"><mrow><msub><mi>ℰ</mi><mtext>си</mtext></msub><mo>=</mo><mo>−</mo><mi>L</mi><mo>·</mo><mfrac><mrow><mi mathvariant="normal">d</mi><mi>I</mi></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac></mrow></math></div></div>
-          <div><span>Постоянная времени</span><div class="math-display"><math display="block"><mrow><mi>τ</mi><mo>=</mo><mfrac><mi>L</mi><mi>R</mi></mfrac></mrow></math></div></div>
-        </div>
-        <p>При изменении тока меняется магнитный поток через витки катушки. Возникающая ЭДС направлена так, чтобы препятствовать изменению тока. Здесь <var>L</var> — индуктивность катушки, а <var>R</var> — полное сопротивление контура.</p>
-        <h3>Замыкание</h3>
-        <p>При нулевом начальном токе:</p>
-        <div class="math-display"><math display="block"><mrow><mi>I</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><mfrac><mi>U</mi><mi>R</mi></mfrac><mo>·</mo><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msup><mi mathvariant="normal">e</mi><mrow><mo>−</mo><mfrac><mi>t</mi><mi>τ</mi></mfrac></mrow></msup><mo>)</mo></mrow></mrow></math></div>
-        <p>Через время <var>τ</var> ток достигает примерно 63% от установившегося значения <math><mrow><mfrac><mi>U</mi><mi>R</mi></mfrac></mrow></math>.</p>
-        <h3>Размыкание цепи источника</h3>
-        <p>Если после отключения источника остаётся замкнутый контур с резистором:</p>
-        <div class="math-display"><math display="block"><mrow><mi>I</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><msub><mi>I</mi><mn>0</mn></msub><mo>·</mo><msup><mi mathvariant="normal">e</mi><mrow><mo>−</mo><mfrac><mi>t</mi><mi>τ</mi></mfrac></mrow></msup></mrow></math></div>
-        <p>Начальный ток <math><mrow><msub><mi>I</mi><mn>0</mn></msub></mrow></math> равен току в момент переключения. Через время <var>τ</var> остаётся примерно 37% начального тока.</p>
-        <a class="pill primary" href="../experiments/rl-circuit/">Проверить на опыте</a>
-      </article>
-      <article class="lesson theory-note" id="thin-lens" aria-labelledby="thin-lens-title">
-        <h2 id="thin-lens-title">Тонкая линза</h2>
-        <p>Собирающая линза отклоняет лучи, идущие параллельно главной оптической оси, к фокусу. Луч через оптический центр в модели тонкой линзы идёт прямо.</p>
-        <figure class="note-figure">
-          <svg viewBox="0 0 460 170" role="img" aria-label="Два луча от вершины предмета сходятся справа от линзы, образуя перевёрнутое изображение">
-            <path d="M15 85H445" stroke="#817982" stroke-dasharray="4 4"/>
-            <path d="M230 13Q258 85 230 157Q202 85 230 13Z" fill="#202d49" stroke="#83a7ff"/>
-            <path d="M70 38H230L390 132 M70 38L390 132" stroke="#ff9b48" stroke-width="2" fill="none"/>
-            <path d="M70 85V38m-5 5l5-5l5 5 M390 85v47m-5 -5l5 5l5-5" stroke="#d9dce4" stroke-width="2" fill="none"/>
-            <circle cx="150" cy="85" r="3" fill="#83a7ff"/><circle cx="310" cy="85" r="3" fill="#83a7ff"/>
-            <text fill="#d9dce4" x="146" y="104">F</text><text fill="#d9dce4" x="306" y="104">F</text>
-          </svg>
-          <figcaption>Предмет находится на двойном фокусном расстоянии.</figcaption>
-        </figure>
-        <div class="math-display"><math display="block"><mrow><mfrac><mn>1</mn><mi>f</mi></mfrac><mo>=</mo><mfrac><mn>1</mn><mi>d</mi></mfrac><mo>+</mo><mfrac><mn>1</mn><mi>b</mi></mfrac></mrow></math></div>
-        <p><var>f</var> — фокусное расстояние, <var>d</var> — расстояние до предмета, <var>b</var> — расстояние до изображения со знаком. Если <var>b</var> отрицательно, изображение мнимое и находится со стороны предмета.</p>
-        <a class="pill primary" href="../#experiment">Проверить на опыте</a>
-      </article>
-    </div>
+  <main id="main" class="shell section-page">
+    <header class="section-heading"><h1>Конспекты</h1></header>
+    <p class="notes-status">В разработке</p>
   </main>
   <footer class="shell foot"><a class="brand" href="../"><img class="mark" src="../dist/assets/icons/logo.svg" width="40" height="40" alt="">Атлас физики</a></footer>
 </body>
