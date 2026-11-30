@@ -15,9 +15,11 @@
   <link rel="stylesheet" href="dist/school-labs.css?v=choice-1">
   <link rel="stylesheet" href="dist/home-labs.css?v=dark-1">
   <script type="module" src="dist/school-labs.js?v=grade11-1"></script>
-  <script src="dist/app.js?v=home-1" defer></script>
+  <script src="dist/app.js?v=home-2" defer></script>
   <script src="dist/site-menu.js?v=math-1" defer></script>
   <script src="dist/motion.js?v=math-1" defer></script>
+<link rel="stylesheet" href="dist/lens.css">
+  <script defer src="dist/lens.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">К основному содержанию</a>
@@ -108,43 +110,32 @@
         <h2 id="experiment-title">Тонкая линза</h2>
         <a class="pill catalog-link" href="experiments/">Все опыты <span aria-hidden="true">↗</span></a>
       </header>
+<p class="lens-prompt">Подвигай предмет к собирающей линзе. Что изменится, когда он пройдёт через фокус?</p>
       <div class="bench">
         <div class="bench-figure">
           <p class="panel-label">Ход лучей</p>
-          <svg id="ray-diagram" viewBox="0 0 800 225" role="img" aria-label="Ход лучей через собирающую линзу">
-            <defs>
-              <pattern id="grid" width="38" height="28" patternUnits="userSpaceOnUse"><path d="M38 0H0V28" fill="none" stroke="#252525" stroke-width="1"/></pattern>
-              <clipPath id="plot"><rect width="800" height="225"/></clipPath>
-            </defs>
-            <rect width="800" height="225" fill="url(#grid)"/>
-            <g clip-path="url(#plot)">
-              <path d="M0 112H800" stroke="#666666" fill="none"/>
-              <path d="M400 10Q438 112 400 214Q362 112 400 10Z" fill="#001957" stroke="var(--lab-blue)" stroke-width="1.4"/>
-              <g id="focal-points" fill="var(--lab-blue)"></g>
-              <g id="rays" fill="none" stroke="var(--lab-orange)" stroke-width="1.6" stroke-linecap="round"></g>
-              <g id="objects" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></g>
-            </g>
-          </svg>
+          <svg id="ray-diagram" viewBox="0 0 800 225" role="img" aria-label="Ход лучей через собирающую линзу"></svg><div class="lens-legend"><span>Предмет</span><span>Изображение</span><span>Лучи</span></div>
         </div>
         <div class="bench-controls">
           <p class="panel-label">Параметры</p>
           <div class="control">
             <label for="distance">Расстояние до предмета</label>
             <output id="distance-value" for="distance">24 см</output>
-            <input type="range" id="distance" min="6" max="54" value="24">
+            <input type="range" id="distance" min="4" max="56" value="24">
           </div>
           <div class="control">
             <label for="focus">Фокусное расстояние</label>
             <output id="focus-value" for="focus">12 см</output>
-            <input type="range" id="focus" min="6" max="24" value="12">
+            <input type="range" id="focus" min="4" max="24" value="12">
           </div>
           <div class="reading" aria-live="polite" aria-atomic="true">
-            <span>Изображение</span>
+            <span>До изображения</span>
             <output id="image-distance" for="distance focus">24 см</output>
             <span id="image-type">Действительное, перевёрнутое</span>
           </div>
         </div>
       </div>
+<details class="lens-details"><summary>Разобрать результат</summary><p id="explanation"></p><p>Для тонкой линзы 1/F = 1/d + 1/b. Здесь F — фокусное расстояние, d — расстояние до предмета. Величина b положительна для действительного изображения и отрицательна для мнимого.</p><a href="https://openstax.org/books/university-physics-volume-3/pages/2-4-thin-lenses">OpenStax · University Physics, § 2.4</a></details>
     </section>
   </main>
   <footer class="shell foot">

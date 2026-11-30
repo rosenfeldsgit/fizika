@@ -1,0 +1,9 @@
+#ray-diagram { height: clamp(200px,21vw,320px); }
+.lens-prompt,.lens-details p {color: var(--muted); margin: 12px 0;}
+.lens-legend {display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:12px; font-size:.875rem;}
+.lens-legend span::before {content:""; display:inline-block; width:14px; border-top:3px solid white; margin-right:6px; vertical-align:middle;}
+.lens-legend span:nth-child(2)::before {border-color:#7de2d2;}
+.lens-legend span:nth-child(3)::before {border-color:#ffa34e;}
+.lens-details {margin:18px 0; max-width:76ch;}
+.lens-details summary {cursor:pointer;}
+.lens-details a {text-decoration:underline;}

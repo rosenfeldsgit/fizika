@@ -1,18 +1,6 @@
 "use strict";
 
-const centimeters = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 });
-const formatDistance = (value) => centimeters.format(value) + " см";
-
 const byId = (id) => document.getElementById(id);
-const svgNS = "http://www.w3.org/2000/svg";
-
-function svgElement(tag, attributes) {
-  const element = document.createElementNS(svgNS, tag);
-  for (const [name, value] of Object.entries(attributes)) {
-    element.setAttribute(name, value);
-  }
-  return element;
-}
 
 const slogan = byId("slogan-word");
 const sloganWords = ["понять", "увидеть", "почувствовать"];
@@ -37,86 +25,6 @@ function scheduleSlogan() {
 quietMotion.addEventListener("change", scheduleSlogan);
 document.addEventListener("visibilitychange", scheduleSlogan);
 scheduleSlogan();
-
-const distanceInput = byId("distance");
-const focusInput = byId("focus");
-const diagram = byId("ray-diagram");
-
-function renderLens() {
-  const distance = distanceInput.valueAsNumber;
-  const focus = focusInput.valueAsNumber;
-  const atFocus = distance === focus;
-  const image = atFocus ? Infinity : (focus * distance) / (distance - focus);
-  const virtual = image < 0;
-
-  const center = 400;
-  const axis = 112;
-  const unit = 264 / Math.max(distance, 2 * focus, Math.min(Math.abs(image), 70));
-  const x = (value) => center + value * unit;
-  const height = 5;
-  const tip = axis - height * unit;
-  const objectX = x(-distance);
-  const imageX = x(image);
-  const imageTip = axis + height * unit * image / distance;
-  const right = 800;
-  const centralRay = (pixel) => axis + height * (pixel - center) / distance;
-  const parallelRay = (pixel) => tip + height * (pixel - center) / focus;
-
-  const rayPaths = [
-    svgElement("path", { d: "M " + objectX + " " + tip + " H " + center + " L " + right + " " + parallelRay(right) }),
-    svgElement("path", { d: "M " + objectX + " " + tip + " L " + right + " " + centralRay(right) }),
-  ];
-  if (virtual) {
-    rayPaths.push(svgElement("path", {
-      d: "M " + center + " " + tip + " L " + imageX + " " + imageTip +
-        " M " + center + " " + axis + " L " + imageX + " " + imageTip,
-      "stroke-dasharray": "5 5",
-      opacity: .62,
-    }));
-  }
-  byId("rays").replaceChildren(...rayPaths);
-
-  function arrow(px, py, isVirtual = false) {
-    const head = py < axis ? 6 : -6;
-    const path = svgElement("path", {
-      d: "M " + px + " " + axis + " V " + py +
-        " m -5 " + head + " l 5 " + (-head) + " l 5 " + head,
-    });
-    if (isVirtual) path.setAttribute("stroke-dasharray", "4 3");
-    return path;
-  }
-
-  const arrows = [arrow(objectX, tip)];
-  if (!atFocus) arrows.push(arrow(imageX, imageTip, virtual));
-  byId("objects").replaceChildren(...arrows);
-  const focalPoints = [-focus, focus].flatMap((value) => {
-    const point = x(value);
-    const label = svgElement("text", { x: point, y: axis + 24, "text-anchor": "middle" });
-    label.textContent = "F";
-    return [svgElement("circle", { cx: point, cy: axis, r: 3 }), label];
-  });
-  byId("focal-points").replaceChildren(...focalPoints);
-
-  const distanceText = atFocus ? "На бесконечности" : formatDistance(Math.abs(image));
-  const description = atFocus
-    ? "После линзы лучи параллельны"
-    : virtual ? "Мнимое, прямое" : "Действительное, перевёрнутое";
-  byId("distance-value").value = formatDistance(distance);
-  byId("focus-value").value = formatDistance(focus);
-  byId("image-distance").value = distanceText;
-  byId("image-type").textContent = description;
-  diagram.setAttribute("aria-label", "Ход лучей через собирающую линзу. " + description + ".");
-
-  for (const input of [distanceInput, focusInput]) {
-    const progress = 100 * (input.valueAsNumber - Number(input.min)) / (Number(input.max) - Number(input.min));
-    input.style.setProperty("--position", progress + "%");
-    input.setAttribute("aria-valuetext", formatDistance(input.valueAsNumber));
-  }
-}
-
-distanceInput.addEventListener("input", renderLens);
-focusInput.addEventListener("input", renderLens);
-renderLens();
 
 const canvas = byId("wave-canvas");
 const context = canvas.getContext("2d");
